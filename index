@@ -1,1 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comanda Fácil | Gestão de Pedidos e Comandas</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --primary: #0a7c5c;
+        --secondary: #16324f;
+        --accent: #f7b801;
+        --muted: #5f6c7b;
+        --border: #e2e8f0;
+      }
 
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--secondary);
+      }
+
+      header {
+        background: linear-gradient(135deg, #0a7c5c, #0f4c5c);
+        color: #fff;
+        padding: 2.5rem 1.5rem 3.5rem;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 2.1rem;
+      }
+
+      header p {
+        margin: 0.75rem 0 0;
+        max-width: 720px;
+        line-height: 1.6;
+      }
+
+      main {
+        max-width: 1200px;
+        margin: -2.5rem auto 3rem;
+        padding: 0 1.5rem 2rem;
+      }
+
+      .grid {
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      .grid.cols-3 {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 16px;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+      }
+
+      .card h2 {
+        margin-top: 0;
+        font-size: 1.2rem;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: rgba(10, 124, 92, 0.12);
+        color: var(--primary);
+      }
+
+      .stats {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        font-size: 0.95rem;
+      }
+
+      .stats strong {
+        font-size: 1.5rem;
+        color: var(--primary);
+      }
+
+      form {
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        font-size: 0.95rem;
+        background: #fff;
+        color: var(--secondary);
+      }
+
+      textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+
+      button {
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 1.2rem;
+        font-weight: 600;
+        cursor: pointer;
+        background: var(--primary);
+        color: #fff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button.secondary {
+        background: #f1f5f9;
+        color: var(--secondary);
+        border: 1px solid var(--border);
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(10, 124, 92, 0.2);
+      }
+
+      .list {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .list-item {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        background: #fff;
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      .list-item header {
+        background: transparent;
+        padding: 0;
+        color: inherit;
+      }
+
+      .pill {
+        padding: 0.1rem 0.5rem;
+        border-radius: 999px;
+        background: rgba(247, 184, 1, 0.18);
+        color: #a46b00;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+
+      .columns {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.2rem;
+      }
+
+      footer {
+        text-align: center;
+        color: var(--muted);
+        padding: 2rem 1rem 3rem;
+      }
+
+      .macro-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+      }
+
+      .macro-controls button {
+        padding: 0.5rem 1rem;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .highlight {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      @media (max-width: 768px) {
+        header {
+          padding: 2rem 1.2rem 3rem;
+        }
+
+        main {
+          margin-top: -2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Comanda Fácil</h1>
+      <p>
+        Aplicativo completo para quiosques de praia: abertura de comandas, pedidos digitais,
+        gestão do cardápio e acompanhamento macro de vendas com fechamento e link Pix integrado.
+      </p>
+    </header>
+
+    <main class="grid">
+      <section class="grid cols-3">
+        <div class="card">
+          <span class="tag">Status geral</span>
+          <h2>Comandas em tempo real</h2>
+          <div class="stats">
+            <span>Comandas abertas</span>
+            <strong id="open-count">0</strong>
+            <span>Comandas fechadas hoje</span>
+            <strong id="closed-count">0</strong>
+          </div>
+        </div>
+        <div class="card">
+          <span class="tag">Pedidos</span>
+          <h2>Fila de produção</h2>
+          <p class="muted">
+            Receba pedidos enviados pelo app do cliente e distribua para a cozinha ou bar.
+          </p>
+          <div class="list" id="orders-queue"></div>
+        </div>
+        <div class="card">
+          <span class="tag">Pagamentos</span>
+          <h2>Fechamento rápido</h2>
+          <p class="muted">
+            Gere o link Pix para enviar ao cliente no fechamento da comanda.
+          </p>
+          <div class="list" id="pix-links"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Nova comanda</h2>
+        <form id="comanda-form">
+          <div class="columns">
+            <div>
+              <label for="mesa">Número da mesa</label>
+              <input id="mesa" name="mesa" placeholder="Ex: 12" required />
+            </div>
+            <div>
+              <label for="responsavel">Nome do responsável</label>
+              <input id="responsavel" name="responsavel" placeholder="Ex: Carla Santos" required />
+            </div>
+            <div>
+              <label for="celular">Celular</label>
+              <input id="celular" name="celular" placeholder="(21) 90000-0000" required />
+            </div>
+            <div>
+              <label for="cpf">CPF</label>
+              <input id="cpf" name="cpf" placeholder="000.000.000-00" required />
+            </div>
+          </div>
+          <div>
+            <label for="observacoes">Observações iniciais</label>
+            <textarea id="observacoes" name="observacoes" placeholder="Preferências do cliente..."></textarea>
+          </div>
+          <button type="submit">Abrir comanda</button>
+        </form>
+      </section>
+
+      <section class="grid cols-3">
+        <div class="card">
+          <h2>Comandas abertas</h2>
+          <div class="list" id="open-tabs"></div>
+        </div>
+        <div class="card">
+          <h2>Comandas fechadas</h2>
+          <div class="list" id="closed-tabs"></div>
+        </div>
+        <div class="card">
+          <h2>Visão macro</h2>
+          <p class="muted">
+            Visualize comandas abertas e fechadas por dia, mês ou ano.
+          </p>
+          <div class="macro-controls">
+            <button type="button" class="secondary" data-filter="day">Hoje</button>
+            <button type="button" class="secondary" data-filter="month">Mês</button>
+            <button type="button" class="secondary" data-filter="year">Ano</button>
+          </div>
+          <div class="stats" style="margin-top: 1rem;">
+            <span>Total no período</span>
+            <strong id="macro-total">R$ 0,00</strong>
+            <span class="muted" id="macro-detail">Selecione um período.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Gestão de pedidos</h2>
+        <div class="columns">
+          <form id="pedido-form">
+            <div>
+              <label for="pedido-comanda">Comanda</label>
+              <select id="pedido-comanda" required></select>
+            </div>
+            <div>
+              <label for="pedido-produto">Produto</label>
+              <select id="pedido-produto" required></select>
+            </div>
+            <div>
+              <label for="pedido-quantidade">Quantidade</label>
+              <input id="pedido-quantidade" type="number" min="1" value="1" required />
+            </div>
+            <button type="submit">Enviar pedido para produção</button>
+          </form>
+          <div>
+            <h3>Pedidos em andamento</h3>
+            <div class="list" id="active-orders"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Cardápio e categorias</h2>
+        <div class="columns">
+          <form id="categoria-form">
+            <label for="categoria-nome">Nova categoria</label>
+            <input id="categoria-nome" placeholder="Bebidas, Porções, Sobremesas" required />
+            <button type="submit">Adicionar categoria</button>
+          </form>
+          <form id="produto-form">
+            <div>
+              <label for="produto-nome">Produto</label>
+              <input id="produto-nome" placeholder="Ex: Água de coco" required />
+            </div>
+            <div>
+              <label for="produto-preco">Preço (R$)</label>
+              <input id="produto-preco" type="number" min="0" step="0.01" required />
+            </div>
+            <div>
+              <label for="produto-categoria">Categoria</label>
+              <select id="produto-categoria" required></select>
+            </div>
+            <button type="submit">Adicionar produto</button>
+          </form>
+        </div>
+        <div class="list" id="menu-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Fechar comanda</h2>
+        <form id="close-form">
+          <div>
+            <label for="close-comanda">Selecionar comanda</label>
+            <select id="close-comanda" required></select>
+          </div>
+          <div>
+            <label for="close-total">Total (R$)</label>
+            <input id="close-total" type="number" min="0" step="0.01" required />
+          </div>
+          <button type="submit">Gerar link Pix e fechar</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Comanda Fácil &copy; 2024 - Gestão inteligente para quiosques de praia.
+      </p>
+    </footer>
+
+    <script>
+      const state = {
+        comandas: [],
+        closed: [],
+        orders: [],
+        menu: [
+          { id: 1, nome: "Água de coco", preco: 12, categoria: "Bebidas" },
+          { id: 2, nome: "Porção de camarão", preco: 58, categoria: "Porções" },
+          { id: 3, nome: "Açaí na tigela", preco: 22, categoria: "Sobremesas" },
+        ],
+        categories: ["Bebidas", "Porções", "Sobremesas"],
+      };
+
+      const openCount = document.getElementById("open-count");
+      const closedCount = document.getElementById("closed-count");
+      const openTabs = document.getElementById("open-tabs");
+      const closedTabs = document.getElementById("closed-tabs");
+      const ordersQueue = document.getElementById("orders-queue");
+      const activeOrders = document.getElementById("active-orders");
+      const pixLinks = document.getElementById("pix-links");
+      const menuList = document.getElementById("menu-list");
+      const pedidoComanda = document.getElementById("pedido-comanda");
+      const pedidoProduto = document.getElementById("pedido-produto");
+      const produtoCategoria = document.getElementById("produto-categoria");
+      const closeComanda = document.getElementById("close-comanda");
+      const macroTotal = document.getElementById("macro-total");
+      const macroDetail = document.getElementById("macro-detail");
+
+      function formatCurrency(value) {
+        return value.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
+      }
+
+      function renderMenu() {
+        menuList.innerHTML = "";
+        state.menu.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "list-item";
+          card.innerHTML = `
+            <strong>${item.nome}</strong>
+            <span class="muted">${item.categoria}</span>
+            <span class="highlight">${formatCurrency(item.preco)}</span>
+          `;
+          menuList.appendChild(card);
+        });
+
+        pedidoProduto.innerHTML = state.menu
+          .map(
+            (item) =>
+              `<option value="${item.id}">${item.nome} - ${formatCurrency(item.preco)}</option>`
+          )
+          .join("");
+      }
+
+      function renderCategories() {
+        produtoCategoria.innerHTML = state.categories
+          .map((categoria) => `<option value="${categoria}">${categoria}</option>`)
+          .join("");
+      }
+
+      function renderComandas() {
+        openTabs.innerHTML = "";
+        closedTabs.innerHTML = "";
+        pedidoComanda.innerHTML = "";
+        closeComanda.innerHTML = "";
+
+        state.comandas.forEach((comanda) => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML = `
+            <header>
+              <strong>Mesa ${comanda.mesa}</strong>
+              <span class="pill">Aberta</span>
+            </header>
+            <span>${comanda.responsavel}</span>
+            <span class="muted">${comanda.celular} • ${comanda.cpf}</span>
+            <span class="muted">${comanda.observacoes || "Sem observações"}</span>
+          `;
+          openTabs.appendChild(item);
+
+          const option = document.createElement("option");
+          option.value = comanda.id;
+          option.textContent = `Mesa ${comanda.mesa} - ${comanda.responsavel}`;
+          pedidoComanda.appendChild(option);
+
+          const closeOption = option.cloneNode(true);
+          closeComanda.appendChild(closeOption);
+        });
+
+        state.closed.forEach((comanda) => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML = `
+            <header>
+              <strong>Mesa ${comanda.mesa}</strong>
+              <span class="pill">Fechada</span>
+            </header>
+            <span>${comanda.responsavel}</span>
+            <span class="muted">Total: ${formatCurrency(comanda.total)}</span>
+            <span class="muted">${new Date(comanda.fechadaEm).toLocaleString("pt-BR")}</span>
+          `;
+          closedTabs.appendChild(item);
+        });
+
+        openCount.textContent = state.comandas.length;
+        closedCount.textContent = state.closed.length;
+      }
+
+      function renderOrders() {
+        ordersQueue.innerHTML = "";
+        activeOrders.innerHTML = "";
+
+        state.orders.forEach((order) => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML = `
+            <strong>${order.produto}</strong>
+            <span class="muted">Mesa ${order.mesa} • ${order.quantidade}x</span>
+            <span class="muted">Status: ${order.status}</span>
+          `;
+          ordersQueue.appendChild(item.cloneNode(true));
+          activeOrders.appendChild(item);
+        });
+      }
+
+      function renderPixLinks() {
+        pixLinks.innerHTML = "";
+        state.closed.slice(-3).forEach((comanda) => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML = `
+            <strong>Mesa ${comanda.mesa}</strong>
+            <span class="muted">Link Pix:</span>
+            <span>${comanda.pix}</span>
+          `;
+          pixLinks.appendChild(item);
+        });
+      }
+
+      function updateMacro(filter) {
+        const now = new Date();
+        const filtered = state.closed.filter((comanda) => {
+          const date = new Date(comanda.fechadaEm);
+          if (filter === "day") {
+            return date.toDateString() === now.toDateString();
+          }
+          if (filter === "month") {
+            return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+          }
+          if (filter === "year") {
+            return date.getFullYear() === now.getFullYear();
+          }
+          return false;
+        });
+
+        const total = filtered.reduce((sum, item) => sum + item.total, 0);
+        macroTotal.textContent = formatCurrency(total);
+        macroDetail.textContent = `${filtered.length} comandas fechadas no período.`;
+      }
+
+      document.getElementById("comanda-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.target;
+        const comanda = {
+          id: crypto.randomUUID(),
+          mesa: form.mesa.value.trim(),
+          responsavel: form.responsavel.value.trim(),
+          celular: form.celular.value.trim(),
+          cpf: form.cpf.value.trim(),
+          observacoes: form.observacoes.value.trim(),
+        };
+        state.comandas.push(comanda);
+        form.reset();
+        renderComandas();
+      });
+
+      document.getElementById("pedido-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const comandaId = pedidoComanda.value;
+        const comanda = state.comandas.find((item) => item.id === comandaId);
+        const productId = Number(pedidoProduto.value);
+        const product = state.menu.find((item) => item.id === productId);
+        const quantidade = Number(document.getElementById("pedido-quantidade").value);
+
+        if (!comanda || !product) return;
+
+        state.orders.push({
+          id: crypto.randomUUID(),
+          mesa: comanda.mesa,
+          produto: product.nome,
+          quantidade,
+          status: "Em preparo",
+        });
+        event.target.reset();
+        renderOrders();
+      });
+
+      document.getElementById("categoria-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const nome = document.getElementById("categoria-nome").value.trim();
+        if (nome && !state.categories.includes(nome)) {
+          state.categories.push(nome);
+          renderCategories();
+        }
+        event.target.reset();
+      });
+
+      document.getElementById("produto-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const nome = document.getElementById("produto-nome").value.trim();
+        const preco = Number(document.getElementById("produto-preco").value);
+        const categoria = produtoCategoria.value;
+        if (!nome || !categoria) return;
+
+        state.menu.push({
+          id: state.menu.length + 1,
+          nome,
+          preco,
+          categoria,
+        });
+        event.target.reset();
+        renderMenu();
+      });
+
+      document.getElementById("close-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const comandaId = closeComanda.value;
+        const total = Number(document.getElementById("close-total").value);
+        const index = state.comandas.findIndex((item) => item.id === comandaId);
+        if (index === -1) return;
+
+        const [comanda] = state.comandas.splice(index, 1);
+        const fechada = {
+          ...comanda,
+          total,
+          fechadaEm: new Date().toISOString(),
+          pix: `pix://pagar/${comanda.cpf}?valor=${total.toFixed(2)}`,
+        };
+        state.closed.unshift(fechada);
+        event.target.reset();
+        renderComandas();
+        renderPixLinks();
+      });
+
+      document.querySelectorAll("[data-filter]").forEach((button) => {
+        button.addEventListener("click", () => updateMacro(button.dataset.filter));
+      });
+
+      renderCategories();
+      renderMenu();
+      renderComandas();
+      renderOrders();
+      renderPixLinks();
+    </script>
+  </body>
+</html>
