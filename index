@@ -201,6 +201,19 @@
         background: #fff;
       }
 
+      .field-group {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .status-banner {
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        background: rgba(10, 124, 92, 0.08);
+        color: var(--primary);
+        font-weight: 600;
+      }
+
       footer {
         text-align: center;
         color: var(--muted);
@@ -290,12 +303,20 @@
               <option value="pedido">Fazer pedido</option>
               <option value="consulta">Consultar cardápio</option>
             </select>
-            <label for="cliente-mesa">Mesa (obrigatório para pedido)</label>
-            <input id="cliente-mesa" placeholder="Ex: 12" />
-            <label for="cliente-celular">Celular com DDD</label>
-            <input id="cliente-celular" placeholder="(21) 90000-0000" />
-            <label for="cliente-cpf">CPF</label>
-            <input id="cliente-cpf" placeholder="000.000.000-00" />
+            <div class="field-group" id="cliente-campos">
+              <div>
+                <label for="cliente-mesa">Mesa (obrigatório para pedido)</label>
+                <input id="cliente-mesa" placeholder="Ex: 12" />
+              </div>
+              <div>
+                <label for="cliente-celular">Celular com DDD</label>
+                <input id="cliente-celular" placeholder="(21) 90000-0000" />
+              </div>
+              <div>
+                <label for="cliente-cpf">CPF</label>
+                <input id="cliente-cpf" placeholder="000.000.000-00" />
+              </div>
+            </div>
             <button type="submit">Entrar</button>
           </form>
           <div>
@@ -303,6 +324,7 @@
             <div class="list" id="cliente-menu-list"></div>
           </div>
         </div>
+        <p id="cliente-status" class="status-banner hidden"></p>
         <div id="cliente-pedido-area" class="hidden" style="margin-top: 1.5rem;">
           <h3>Fazer pedido</h3>
           <form id="cliente-pedido-form" class="columns">
@@ -479,6 +501,8 @@
       const clienteMesa = document.getElementById("cliente-mesa");
       const clienteCelular = document.getElementById("cliente-celular");
       const clienteCpf = document.getElementById("cliente-cpf");
+      const clienteCampos = document.getElementById("cliente-campos");
+      const clienteStatus = document.getElementById("cliente-status");
       const pedidoComanda = document.getElementById("pedido-comanda");
       const pedidoProduto = document.getElementById("pedido-produto");
       const produtoCategoria = document.getElementById("produto-categoria");
@@ -613,6 +637,29 @@
         }
       }
 
+      function updateClienteStatus(message) {
+        if (message) {
+          clienteStatus.textContent = message;
+          clienteStatus.classList.remove("hidden");
+        } else {
+          clienteStatus.textContent = "";
+          clienteStatus.classList.add("hidden");
+        }
+      }
+
+      function toggleClienteCampos(mode) {
+        const isPedido = mode === "pedido";
+        clienteCampos.classList.toggle("hidden", !isPedido);
+        clienteMesa.required = isPedido;
+        clienteCelular.required = isPedido;
+        clienteCpf.required = isPedido;
+        if (!isPedido) {
+          clienteMesa.value = "";
+          clienteCelular.value = "";
+          clienteCpf.value = "";
+        }
+      }
+
       function renderOrders() {
         ordersQueue.innerHTML = "";
         activeOrders.innerHTML = "";
@@ -688,14 +735,18 @@
         const celular = clienteCelular.value.trim();
         const cpf = clienteCpf.value.trim();
         customerState.mode = mode;
+        customerState.pedidos = [];
+        renderClientePedidos();
 
         if (mode === "consulta") {
           customerState.comandaId = null;
+          updateClienteStatus("Modo consulta liberado. Explore o cardápio.");
           updateClienteArea();
           return;
         }
 
         if (!mesa || !celular || !cpf) {
+          updateClienteStatus("");
           alert("Para fazer pedidos, informe mesa, celular e CPF.");
           return;
         }
@@ -718,6 +769,7 @@
         }
 
         customerState.comandaId = comanda.id;
+        updateClienteStatus(`Pedido liberado para Mesa ${comanda.mesa}.`);
         updateClienteArea();
       });
 
@@ -743,6 +795,7 @@
         customerState.pedidos.unshift(pedido);
         renderOrders();
         renderClientePedidos();
+        updateClienteStatus("Pedido enviado! Acompanhe o status abaixo.");
         event.target.reset();
       });
 
@@ -818,9 +871,20 @@
         button.addEventListener("click", () => updateMacro(button.dataset.filter));
       });
 
+      clienteModo.addEventListener("change", () => {
+        customerState.mode = clienteModo.value;
+        customerState.comandaId = null;
+        customerState.pedidos = [];
+        toggleClienteCampos(clienteModo.value);
+        updateClienteStatus("");
+        updateClienteArea();
+        renderClientePedidos();
+      });
+
       renderCategories();
       renderMenu();
       renderClienteMenu();
+      toggleClienteCampos(clienteModo.value);
       renderComandas();
       renderOrders();
       renderPixLinks();
