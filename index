@@ -181,6 +181,26 @@
         gap: 1.2rem;
       }
 
+      .customer-grid {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        align-items: start;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .menu-card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        display: grid;
+        gap: 0.4rem;
+        background: #fff;
+      }
+
       footer {
         text-align: center;
         color: var(--muted);
@@ -254,6 +274,49 @@
             Gere o link Pix para enviar ao cliente no fechamento da comanda.
           </p>
           <div class="list" id="pix-links"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Portal do cliente</h2>
+        <p class="muted">
+          Acesso rápido para consultar o cardápio ou fazer pedidos. Para enviar pedidos é
+          necessário cadastrar celular com DDD e CPF.
+        </p>
+        <div class="customer-grid">
+          <form id="cliente-login">
+            <label for="cliente-modo">Como deseja acessar?</label>
+            <select id="cliente-modo" required>
+              <option value="pedido">Fazer pedido</option>
+              <option value="consulta">Consultar cardápio</option>
+            </select>
+            <label for="cliente-mesa">Mesa (obrigatório para pedido)</label>
+            <input id="cliente-mesa" placeholder="Ex: 12" />
+            <label for="cliente-celular">Celular com DDD</label>
+            <input id="cliente-celular" placeholder="(21) 90000-0000" />
+            <label for="cliente-cpf">CPF</label>
+            <input id="cliente-cpf" placeholder="000.000.000-00" />
+            <button type="submit">Entrar</button>
+          </form>
+          <div>
+            <h3>Cardápio disponível</h3>
+            <div class="list" id="cliente-menu-list"></div>
+          </div>
+        </div>
+        <div id="cliente-pedido-area" class="hidden" style="margin-top: 1.5rem;">
+          <h3>Fazer pedido</h3>
+          <form id="cliente-pedido-form" class="columns">
+            <div>
+              <label for="cliente-produto">Produto</label>
+              <select id="cliente-produto" required></select>
+            </div>
+            <div>
+              <label for="cliente-quantidade">Quantidade</label>
+              <input id="cliente-quantidade" type="number" min="1" value="1" required />
+            </div>
+            <button type="submit">Adicionar à comanda</button>
+          </form>
+          <div class="list" id="cliente-pedido-list" style="margin-top: 1rem;"></div>
         </div>
       </section>
 
@@ -408,12 +471,26 @@
       const activeOrders = document.getElementById("active-orders");
       const pixLinks = document.getElementById("pix-links");
       const menuList = document.getElementById("menu-list");
+      const clienteMenuList = document.getElementById("cliente-menu-list");
+      const clientePedidoArea = document.getElementById("cliente-pedido-area");
+      const clienteProduto = document.getElementById("cliente-produto");
+      const clientePedidoList = document.getElementById("cliente-pedido-list");
+      const clienteModo = document.getElementById("cliente-modo");
+      const clienteMesa = document.getElementById("cliente-mesa");
+      const clienteCelular = document.getElementById("cliente-celular");
+      const clienteCpf = document.getElementById("cliente-cpf");
       const pedidoComanda = document.getElementById("pedido-comanda");
       const pedidoProduto = document.getElementById("pedido-produto");
       const produtoCategoria = document.getElementById("produto-categoria");
       const closeComanda = document.getElementById("close-comanda");
       const macroTotal = document.getElementById("macro-total");
       const macroDetail = document.getElementById("macro-detail");
+
+      const customerState = {
+        mode: "consulta",
+        comandaId: null,
+        pedidos: [],
+      };
 
       function formatCurrency(value) {
         return value.toLocaleString("pt-BR", {
@@ -441,6 +518,9 @@
               `<option value="${item.id}">${item.nome} - ${formatCurrency(item.preco)}</option>`
           )
           .join("");
+
+        clienteProduto.innerHTML = pedidoProduto.innerHTML;
+        renderClienteMenu();
       }
 
       function renderCategories() {
@@ -495,6 +575,42 @@
 
         openCount.textContent = state.comandas.length;
         closedCount.textContent = state.closed.length;
+      }
+
+      function renderClienteMenu() {
+        clienteMenuList.innerHTML = "";
+        state.menu.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "menu-card";
+          card.innerHTML = `
+            <strong>${item.nome}</strong>
+            <span class="muted">${item.categoria}</span>
+            <span class="highlight">${formatCurrency(item.preco)}</span>
+          `;
+          clienteMenuList.appendChild(card);
+        });
+      }
+
+      function renderClientePedidos() {
+        clientePedidoList.innerHTML = "";
+        customerState.pedidos.forEach((pedido) => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML = `
+            <strong>${pedido.produto}</strong>
+            <span class="muted">${pedido.quantidade}x • Mesa ${pedido.mesa}</span>
+            <span class="muted">Status: ${pedido.status}</span>
+          `;
+          clientePedidoList.appendChild(item);
+        });
+      }
+
+      function updateClienteArea() {
+        if (customerState.mode === "pedido" && customerState.comandaId) {
+          clientePedidoArea.classList.remove("hidden");
+        } else {
+          clientePedidoArea.classList.add("hidden");
+        }
       }
 
       function renderOrders() {
@@ -563,6 +679,71 @@
         state.comandas.push(comanda);
         form.reset();
         renderComandas();
+      });
+
+      document.getElementById("cliente-login").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const mode = clienteModo.value;
+        const mesa = clienteMesa.value.trim();
+        const celular = clienteCelular.value.trim();
+        const cpf = clienteCpf.value.trim();
+        customerState.mode = mode;
+
+        if (mode === "consulta") {
+          customerState.comandaId = null;
+          updateClienteArea();
+          return;
+        }
+
+        if (!mesa || !celular || !cpf) {
+          alert("Para fazer pedidos, informe mesa, celular e CPF.");
+          return;
+        }
+
+        let comanda = state.comandas.find(
+          (item) => item.celular === celular && item.cpf === cpf && item.mesa === mesa
+        );
+
+        if (!comanda) {
+          comanda = {
+            id: crypto.randomUUID(),
+            mesa,
+            responsavel: "Cliente",
+            celular,
+            cpf,
+            observacoes: "Pedido iniciado pelo cliente.",
+          };
+          state.comandas.push(comanda);
+          renderComandas();
+        }
+
+        customerState.comandaId = comanda.id;
+        updateClienteArea();
+      });
+
+      document.getElementById("cliente-pedido-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!customerState.comandaId) return;
+
+        const comanda = state.comandas.find((item) => item.id === customerState.comandaId);
+        const productId = Number(clienteProduto.value);
+        const product = state.menu.find((item) => item.id === productId);
+        const quantidade = Number(document.getElementById("cliente-quantidade").value);
+        if (!comanda || !product) return;
+
+        const pedido = {
+          id: crypto.randomUUID(),
+          mesa: comanda.mesa,
+          produto: product.nome,
+          quantidade,
+          status: "Enviado pelo cliente",
+        };
+
+        state.orders.push(pedido);
+        customerState.pedidos.unshift(pedido);
+        renderOrders();
+        renderClientePedidos();
+        event.target.reset();
       });
 
       document.getElementById("pedido-form").addEventListener("submit", (event) => {
@@ -639,9 +820,11 @@
 
       renderCategories();
       renderMenu();
+      renderClienteMenu();
       renderComandas();
       renderOrders();
       renderPixLinks();
+      renderClientePedidos();
     </script>
   </body>
 </html>
